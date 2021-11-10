@@ -26,26 +26,24 @@ height=int(sys.argv[2])
 with open(sys.argv[1], 'r') as input_file:
     # Read in a hex formatted bitmap font file
     lines = input_file.readlines()
-    # Zero out > height pixel width characters since they cannot be displayed on the
-    # tiny screen
+    # Zero out > height pixel width characters since they can't be scaled down
     lines = list(map(
-        lambda line: line.split(':')[0] + ':' + ('0' * 2*height)
+        lambda line: line.split(':')[0] + ':' + ('0' * 2*height) + '\n'
         if len(line) > height*2+6 else line,
         lines
     ))
+    # Pad < height pixel width chars with leading 0s
+    lines = list(map(
+        lambda line: line[:5] + ('0' * ((height*2+6) - len(line))) + line[5:len(line)]
+        if len(line) < height*2+6 else line,
+        lines
+    ))
+    # Add missing characters (zero'd out) so the codepoint sequence is contiguous
     i = 0
     while i < len(lines):
         codepoint = int(lines[i].split(':')[0], 16)
         while i < codepoint:
-            lines.insert(i, hex(i).lstrip('0x') + ':' + ('0' * 2*height))
+            lines.insert(i, ('%04X' % i) + ':' + ('0' * 2*height) + '\n')
             i += 1
         i += 1
-    # Strip out the unicode code point prefix at the beginning of each line
-    lines = map(lambda line: line.split(':')[1].rstrip('\n'), lines)
-    # Break up each line's hex into comma-separated bytes
-    lines = map(
-        lambda line: ','.join(['0x' + line[i] + line[i+1] for i in range(0, len(line), 2)]),
-        lines
-    )
-    # Use only the first 33 bitmaps so that the ₿ char is included
-    print(',\n'.join(list(lines)[0:33*256]))
+    print(''.join(lines))
