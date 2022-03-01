@@ -19,7 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
-from ..settings import Settings
+from ..settings import settings
 class Printer:
     """Printer is a singleton interface for interacting with the device's printer
 
@@ -47,6 +47,6 @@ class Printer:
 def create_printer():
     """Instantiates a new printer dynamically based on the default in Settings """
     return getattr(
-        __import__(Settings.Printer.module, None, globals(), [None], 1),
-        Settings.Printer.cls
+        __import__(settings.printer.module, None, globals(), [None], 1),
+        settings.printer.cls
     )()
