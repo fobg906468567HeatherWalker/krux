@@ -20,26 +20,39 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 import sys
+import math
+
+BYTE_LEN = 2
+
+width = int(sys.argv[2])
+height = int(sys.argv[3])
+
+width_bytes = math.ceil(width / 8)
 
 with open(sys.argv[1], "r") as input_file:
     # Read in a hex formatted bitmap font file
     lines = input_file.readlines()
 
     # Strip out the unicode code point prefix at the beginning of each line
-    lines = map(lambda line: line.split(":")[1].rstrip("\n"), lines)
-    # Break up each line's hex into comma-separated bytes
-    lines = list(
-        map(
-            lambda line: ",".join(
-                ["0x" + line[i] + line[i + 1] for i in range(0, len(line), 2)]
-            ),
-            lines,
-        )
-    )
+    glyphs = list(map(lambda line: line.split(":")[1].rstrip("\n"), lines))
 
-    # Use only the first $limit bitmaps
-    limit = len(lines)
-    if len(sys.argv) == 4:
-        limit = sys.argv[3]
+    # Use only the first $limit glyphs
+    limit = len(glyphs)
+    if len(sys.argv) == 5:
+        limit = int(sys.argv[4])
 
-    print(",\n".join(list(lines)[:limit]))
+    bitmap = []
+    for i in range(len(glyphs)):
+        if i >= limit:
+            break
+        glyph = glyphs[i]
+
+        rows = []
+        for x in range(width_bytes):
+            row = []
+            for y in range(height):
+                glyph_index = y * BYTE_LEN * width_bytes + (x * BYTE_LEN)
+                row.append("0x" + glyph[glyph_index : glyph_index + BYTE_LEN])
+            rows.append(",".join(row))
+        bitmap.append(",\n".join(rows))
+    print(",\n".join(bitmap))
