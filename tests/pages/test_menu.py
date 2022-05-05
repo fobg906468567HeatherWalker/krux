@@ -1,5 +1,5 @@
-from krux.input import BUTTON_ENTER, BUTTON_PAGE
 from ..shared_mocks import *
+from krux.input import BUTTON_ENTER, BUTTON_PAGE
 
 
 def test_init(mocker):
@@ -11,9 +11,11 @@ def test_init(mocker):
 
 
 def test_run_loop(mocker):
+    import board
     from krux.pages import Menu, MENU_CONTINUE, MENU_EXIT, MENU_SHUTDOWN
 
     ctx = mock.MagicMock()
+    mocker.patch.object(ctx.input, "has_touch", False)
 
     def exception_raiser():
         raise ValueError("oops")
