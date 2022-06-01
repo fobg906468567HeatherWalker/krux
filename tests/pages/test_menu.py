@@ -1,5 +1,5 @@
-from krux.input import BUTTON_ENTER, BUTTON_PAGE
 from ..shared_mocks import *
+from krux.input import BUTTON_ENTER, BUTTON_PAGE
 
 
 def test_init(mocker):
@@ -11,9 +11,11 @@ def test_init(mocker):
 
 
 def test_run_loop(mocker):
+    import board
     from krux.pages import Menu, MENU_CONTINUE, MENU_EXIT, MENU_SHUTDOWN
 
     ctx = mock.MagicMock()
+    mocker.patch.object(ctx.input, "has_touch", False)
 
     def exception_raiser():
         raise ValueError("oops")
@@ -29,46 +31,12 @@ def test_run_loop(mocker):
     )
 
     ctx.input.wait_for_button.side_effect = [BUTTON_ENTER, BUTTON_PAGE, BUTTON_ENTER]
-    ctx.display.to_lines.side_effect = [
-        ["Option"],
-        ["- Option -"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["- Option -"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["- Long Option -"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-    ]
 
     index, status = menu.run_loop()
     assert index == 1
     assert status == MENU_EXIT
 
     ctx.input.wait_for_button.side_effect = [BUTTON_PAGE, BUTTON_PAGE, BUTTON_ENTER]
-    ctx.display.to_lines.side_effect = [
-        ["Option"],
-        ["- Option -"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["- Long Option -"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["- Longer Option -"],
-        ["The Longest", "Option"],
-    ]
 
     index, status = menu.run_loop()
     assert index == 2
@@ -83,43 +51,6 @@ def test_run_loop(mocker):
         BUTTON_PAGE,
         BUTTON_PAGE,
         BUTTON_ENTER,
-    ]
-    ctx.display.to_lines.side_effect = [
-        ["Option"],
-        ["- Option -"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["- Long Option -"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["- Longer Option -"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["- The", "Longest -"],
-        ["Option"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["- The", "Longest -"],
-        ["Option"],
-        ["- Option -"],
-        ["Long Option"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
-        ["Option"],
-        ["Long Option"],
-        ["- Long Option -"],
-        ["Longer Option"],
-        ["The Longest", "Option"],
     ]
 
     index, status = menu.run_loop()
