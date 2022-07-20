@@ -9,6 +9,9 @@ def test_change_to_amigo(mocker):
     import board
     import krux.input
 
+    krux.input.GPIO.reset_mock()
+    krux.input.fm.register.reset_mock()
+
     importlib.reload(krux.input)
     import krux.pages
 
