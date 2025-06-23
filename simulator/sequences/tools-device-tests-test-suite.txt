@@ -1,0 +1,15 @@
+include _wait-for-logo.txt
+
+# Navigate to Tools
+x3 press BUTTON_B
+press BUTTON_A
+
+# Navigate to Device Tests
+press BUTTON_B
+press BUTTON_A
+
+# Run test-suite
+press BUTTON_B
+press BUTTON_A
+
+screenshot device-tests-test-suite.png
